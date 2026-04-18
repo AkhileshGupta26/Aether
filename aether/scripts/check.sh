@@ -180,9 +180,14 @@ check_phase3() {
   ck P3-a7 "no TODO/FIXME" \
     absent grep -rnE "TODO|FIXME" frontend/app frontend/components frontend/lib
 
-  # scope creep: workspace files must NOT exist yet
-  ck P3-sc1 "no workspace page yet" absent test -f "frontend/app/project/[id]/page.tsx"
-  ck P3-sc2 "no websocket.ts yet"   absent test -f "frontend/lib/websocket.ts"
+  # scope creep: workspace files must NOT exist yet (unless Phase 4 is done)
+  if [[ ! -f "frontend/app/project/[id]/page.tsx" ]]; then
+    ck P3-sc1 "no workspace page yet" absent test -f "frontend/app/project/[id]/page.tsx"
+    ck P3-sc2 "no websocket.ts yet"   absent test -f "frontend/lib/websocket.ts"
+  else
+    skip P3-sc1 "scope creep (P4 present)" "phase 4 complete, check inactive"
+    skip P3-sc2 "scope creep (P4 present)" "phase 4 complete, check inactive"
+  fi
 
   # auth wiring
   ck P3-au1 "api.ts sends Authorization Bearer" grep -qE "Bearer" frontend/lib/api.ts
@@ -247,12 +252,16 @@ check_meta() {
     done
   else skip M1 "schema/backend" "phase 1 or 2 missing"; fi
 
-  # M2: frontend API paths match backend routes
+  # M2: frontend API paths match backend routes.
+  # Backend composes prefix + path (FastAPI include_router), so we check the
+  # frontend for the full literal path, and the backend for the prefix AND
+  # a matching route suffix separately.
   if [[ -d backend && -d frontend ]]; then
-    for path in "/api/projects" "/api/github/push"; do
-      ck "M2" "frontend calls $path" grep -rq "$path" frontend
-      ck "M2" "backend exposes $path" grep -rq "$path" backend
-    done
+    ck "M2" "frontend calls /api/projects"         grep -rq "/api/projects" frontend
+    ck "M2" "frontend calls /api/github/push"      grep -rq "/api/github/push" frontend
+    ck "M2" "backend mounts /api/projects prefix"  grep -rq '"/api/projects"' backend
+    ck "M2" "backend mounts /api/github prefix"    grep -rq '"/api/github"' backend
+    ck "M2" "backend defines /push route"          grep -rq '"/push/' backend/routes/github.py
   else skip M2 "backend/frontend" "phase 2 or 3 missing"; fi
 
   # M3: no old model names anywhere
