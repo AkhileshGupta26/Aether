@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     supabase_url: str
     supabase_anon_key: str = ""
     supabase_service_role_key: str
-    supabase_jwt_secret: str
+    supabase_jwt_secret: str = ""  # Legacy HS256; leave empty to use JWKS (ECC P-256)
     emergent_llm_key: str = ""
     e2b_api_key: str = ""
     github_oauth_client_id: str = ""

@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from config import get_settings
 from db.supabase_client import get_service_client
 from deps import current_user_id, ws_authenticate
-from github.github_client import GitHubClient
+from github_service.github_client import GitHubClient
 from models.schemas import GithubPushResponse
 
 router = APIRouter()

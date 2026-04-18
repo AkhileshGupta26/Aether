@@ -16,15 +16,16 @@ export default function Home() {
   }, [router, supabase]);
 
   const signIn = async (provider: 'google' | 'github') => {
-    const options =
-      provider === 'github' ? { scopes: 'repo workflow' } : {};
-    await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        ...options,
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
+    // Mock login replacing OAuth
+    const { error } = await supabase.auth.signInWithPassword({
+      email: 'test@aether.local',
+      password: 'Password123!',
     });
+    if (error) {
+      alert("Mock login failed: " + error.message);
+    } else {
+      router.replace('/dashboard');
+    }
   };
 
   return (
