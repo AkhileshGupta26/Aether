@@ -105,7 +105,7 @@ check_phase2() {
 
   # streaming granularity: developer parser references END sentinel
   ck P2-s1 "Developer parser keys on ===END===" grep -q "===END===" backend/agents/developer.py
-  ck P2-s2 "Developer emits type='code'"        grep -qE "type[[:space:]]*[=:][[:space:]]*['\"]code['\"]" backend/agents/developer.py
+  ck P2-s2 "Developer emits type='code'"        grep -qE "['\"]?type['\"]?[[:space:]]*[=:][[:space:]]*['\"]code['\"]" backend/agents/developer.py
 
   # orchestrator safety
   ck P2-o1 "orchestrator wraps asyncio.wait_for" grep -q "wait_for" backend/agents/orchestrator.py
