@@ -1,6 +1,9 @@
 from functools import lru_cache
 
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+load_dotenv()
 
 
 class Settings(BaseSettings):
@@ -10,9 +13,8 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_service_role_key: str
     supabase_jwt_secret: str
+    emergent_llm_key: str = ""
     e2b_api_key: str = ""
-    anthropic_api_key: str = ""
-    openai_api_key: str = ""
     github_oauth_client_id: str = ""
     github_oauth_client_secret: str = ""
     frontend_origin: str = "http://localhost:3000"

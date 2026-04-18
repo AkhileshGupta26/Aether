@@ -6,8 +6,11 @@ import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { api } from '@/lib/api';
 
-// GitHub OAuth scopes required: repo read:user
-const GITHUB_SCOPES = 'repo read:user';
+// GitHub OAuth scopes required: repo workflow
+//   - repo     full control of repos (read + write files, create repos)
+//   - workflow write .github/workflows/* (needed so Aether can push CI configs
+//              with the generated apps)
+const GITHUB_SCOPES = 'repo workflow';
 
 export function GithubSyncButton({
   projectId,

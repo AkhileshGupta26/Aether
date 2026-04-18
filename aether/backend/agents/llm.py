@@ -1,49 +1,38 @@
-from typing import AsyncIterator
+"""Thin wrapper over the Emergent Universal Key LLM bridge.
 
-from anthropic import AsyncAnthropic
-from openai import AsyncOpenAI
+One auth path (EMERGENT_LLM_KEY) routes to Anthropic / OpenAI / Gemini under
+the hood via the `emergentintegrations` library. The library's public
+interface is single-completion (`await chat.send_message(UserMessage(text))`);
+token-level streaming is not exposed, so agents that want to surface progress
+emit coarser-grained WebSocket messages (per file for Developer, one block
+for Architect thinking).
+"""
+
+from __future__ import annotations
+
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 from config import get_settings
 
 
-def _anthropic() -> AsyncAnthropic:
-    return AsyncAnthropic(api_key=get_settings().anthropic_api_key)
+def _chat(provider: str, model: str, session_id: str, system: str) -> LlmChat:
+    key = get_settings().emergent_llm_key
+    if not key:
+        raise RuntimeError(
+            "EMERGENT_LLM_KEY is not set. Add it to backend/.env."
+        )
+    return LlmChat(
+        api_key=key,
+        session_id=session_id,
+        system_message=system,
+    ).with_model(provider, model)
 
 
-def _openai() -> AsyncOpenAI:
-    return AsyncOpenAI(api_key=get_settings().openai_api_key)
+async def claude_send(session_id: str, model: str, system: str, user: str) -> str:
+    chat = _chat("anthropic", model, session_id, system)
+    return await chat.send_message(UserMessage(text=user))
 
 
-async def stream_claude(
-    model: str,
-    system: str,
-    messages: list[dict],
-    max_tokens: int = 4096,
-) -> AsyncIterator[str]:
-    client = _anthropic()
-    async with client.messages.stream(
-        model=model,
-        system=system,
-        messages=messages,
-        max_tokens=max_tokens,
-    ) as s:
-        async for text in s.text_stream:
-            yield text
-
-
-async def complete_openai(
-    model: str,
-    system: str,
-    user: str,
-    max_tokens: int = 4096,
-) -> str:
-    client = _openai()
-    resp = await client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        max_tokens=max_tokens,
-    )
-    return resp.choices[0].message.content or ""
+async def openai_send(session_id: str, model: str, system: str, user: str) -> str:
+    chat = _chat("openai", model, session_id, system)
+    return await chat.send_message(UserMessage(text=user))

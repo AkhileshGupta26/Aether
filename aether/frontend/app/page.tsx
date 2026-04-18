@@ -17,7 +17,7 @@ export default function Home() {
 
   const signIn = async (provider: 'google' | 'github') => {
     const options =
-      provider === 'github' ? { scopes: 'repo read:user' } : {};
+      provider === 'github' ? { scopes: 'repo workflow' } : {};
     await supabase.auth.signInWithOAuth({
       provider,
       options: {

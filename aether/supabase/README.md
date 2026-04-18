@@ -57,8 +57,11 @@ select name from pgsodium.valid_key where name = 'aether_github_tokens';
 1. Toggle **GitHub** on.
 2. Create OAuth App at https://github.com/settings/developers → **New OAuth App**.
 3. Authorization callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`
-4. **Scopes (critical): `repo read:user`** — set under the provider's "Scopes"
+4. **Scopes (critical): `repo workflow`** — set under the provider's "Scopes"
    field in the Supabase dashboard, not in the GitHub app itself.
+   - `repo`     — full control of repos (create + push files)
+   - `workflow` — write `.github/workflows/*.yml` so Aether can push CI
+     configs with generated apps
 5. Paste Client ID + Secret into Supabase. Save.
 
 ## 4. Grab the keys your app needs

@@ -1,10 +1,11 @@
 import json
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Awaitable, Callable
 
-from agents.llm import stream_claude
+from agents.llm import claude_send
 
-MODEL = "claude-sonnet-4-5"
+MODEL = "claude-sonnet-4-5-20250929"
 
 SYSTEM = (
     "You are the Lead Architect for Aether. Given a user's intent, produce a "
@@ -36,41 +37,47 @@ def _ts() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _strip_fences(raw: str) -> str:
+    raw = raw.strip()
+    if raw.startswith("```"):
+        # Drop optional language hint on the opening fence.
+        raw = raw.split("\n", 1)[1] if "\n" in raw else raw
+        if raw.endswith("```"):
+            raw = raw[: -3]
+    return raw.strip()
+
+
 async def run_architect(
     prompt: str,
     stream: Callable[[dict], Awaitable[None]],
 ) -> dict[str, Any]:
+    session_id = f"architect-{uuid.uuid4()}"
     system = SYSTEM + "\n\n" + ONESHOT
 
-    async def _collect(messages: list[dict]) -> str:
-        buf = ""
-        async for tok in stream_claude(MODEL, system, messages, max_tokens=4096):
-            buf += tok
-            await stream(
-                {
-                    "agent": "architect",
-                    "type": "thinking",
-                    "content": tok,
-                    "timestamp": _ts(),
-                }
-            )
-        return buf
+    raw = await claude_send(session_id, MODEL, system, prompt)
+    await stream(
+        {
+            "agent": "architect",
+            "type": "thinking",
+            "content": raw,
+            "timestamp": _ts(),
+        }
+    )
 
-    raw = await _collect([{"role": "user", "content": prompt}])
     try:
-        return json.loads(raw.strip())
+        return json.loads(_strip_fences(raw))
     except json.JSONDecodeError:
-        raw2 = await _collect(
-            [
-                {"role": "user", "content": prompt},
-                {"role": "assistant", "content": raw},
-                {
-                    "role": "user",
-                    "content": (
-                        "Your previous output was not valid JSON. Return only "
-                        "the JSON object, no prose, no code fences."
-                    ),
-                },
-            ]
+        retry_prompt = (
+            f"{prompt}\n\nPrevious output was not valid JSON:\n{raw}\n\n"
+            "Return only the JSON object, no prose, no code fences."
         )
-        return json.loads(raw2.strip())
+        retry = await claude_send(session_id, MODEL, system, retry_prompt)
+        await stream(
+            {
+                "agent": "architect",
+                "type": "thinking",
+                "content": retry,
+                "timestamp": _ts(),
+            }
+        )
+        return json.loads(_strip_fences(retry))

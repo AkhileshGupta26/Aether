@@ -1,9 +1,10 @@
 import json
 import re
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Awaitable, Callable
 
-from agents.llm import complete_openai
+from agents.llm import openai_send
 
 MODEL = "gpt-5.2"
 
@@ -33,6 +34,7 @@ async def run_debugger(
     stream: Callable[[dict], Awaitable[None]],
 ) -> dict[str, str] | None:
     """Returns a dict of patched files, or None when the debugger returns LGTM."""
+    session_id = f"debugger-{uuid.uuid4()}"
     file_blob = "\n\n".join(
         f"===FILE: {p}===\n{c}\n===END===" for p, c in files.items()
     )
@@ -42,7 +44,7 @@ async def run_debugger(
         f"Build logs (tail):\n{build_logs[-8000:]}"
     )
 
-    raw = (await complete_openai(MODEL, SYSTEM, user, max_tokens=8000)).strip()
+    raw = (await openai_send(session_id, MODEL, SYSTEM, user)).strip()
 
     if raw == "LGTM":
         await stream(

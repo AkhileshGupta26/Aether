@@ -75,7 +75,7 @@ check_phase1() {
 
   # README checks
   ck P1-19 "README mentions Google provider" grep -qi "google"  supabase/README.md
-  ck P1-20 "README mentions GitHub scopes"   grep -qE "repo.*read:user|read:user.*repo" supabase/README.md
+  ck P1-20 "README mentions GitHub scopes"   grep -qE "repo.*workflow|workflow.*repo" supabase/README.md
 }
 
 # ---------- PHASE 2: backend/ ----------
@@ -93,7 +93,7 @@ check_phase2() {
 
   # env vars present in .env.example
   for v in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_JWT_SECRET E2B_API_KEY \
-           ANTHROPIC_API_KEY OPENAI_API_KEY GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET \
+           EMERGENT_LLM_KEY GITHUB_OAUTH_CLIENT_ID GITHUB_OAUTH_CLIENT_SECRET \
            FRONTEND_ORIGIN BUILD_TIMEOUT_SECONDS MAX_DEBUG_ITERATIONS MAX_BUILDS_PER_USER_PER_DAY; do
     ck "P2-e" ".env.example has $v" grep -qE "^${v}=" backend/.env.example
   done
@@ -192,7 +192,7 @@ check_phase3() {
   # auth wiring
   ck P3-au1 "api.ts sends Authorization Bearer" grep -qE "Bearer" frontend/lib/api.ts
   ck P3-au2 "middleware.ts protects /dashboard"  grep -q "dashboard" frontend/middleware.ts
-  ck P3-au3 "github OAuth scopes repo + read:user" grep -qE "repo.*read:user|read:user.*repo" frontend/components/GithubSyncButton.tsx
+  ck P3-au3 "github OAuth scopes repo + workflow" grep -qE "repo.*workflow|workflow.*repo" frontend/components/GithubSyncButton.tsx
 
   # package.json sanity
   ck P3-pkg "package.json has zustand"   grep -q '"zustand"' frontend/package.json
