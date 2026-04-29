@@ -28,7 +28,13 @@ export async function middleware(request: NextRequest) {
   const needsAuth = path.startsWith('/dashboard') || path.startsWith('/project');
 
   if (!user && needsAuth) {
-    return NextResponse.redirect(new URL('/', request.url));
+    // When redirecting, we MUST preserve the cookies from the updated response
+    // otherwise the refreshed session is lost.
+    const redirectResponse = NextResponse.redirect(new URL('/', request.url));
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value);
+    });
+    return redirectResponse;
   }
   return response;
 }

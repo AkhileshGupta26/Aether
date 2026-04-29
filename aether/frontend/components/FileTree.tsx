@@ -55,19 +55,17 @@ function NodeView({
       <button
         data-testid={`file-tree-item-${testIdPath}`}
         onClick={() => setActiveFile(node.path)}
-        className={`w-full flex items-center gap-1.5 py-1 px-2 text-left text-xs rounded hover:bg-[color:var(--surface-2)] ${
+        className={`w-full flex items-center gap-2 py-1.5 px-3 text-left text-sm rounded-lg transition-all ${
           isActive
-            ? 'bg-[color:var(--surface-2)] border-l-2 border-[color:var(--accent-2)]'
-            : ''
+            ? 'bg-indigo-500/10 text-indigo-300 font-medium'
+            : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]'
         }`}
         style={{
-          paddingLeft: `${depth * 12 + 8}px`,
-          transitionProperty: 'background-color',
-          transitionDuration: '150ms',
+          paddingLeft: `${depth * 12 + 12}px`,
         }}
       >
-        <FileIcon className="w-3.5 h-3.5 text-[color:var(--text-muted)] shrink-0" />
-        <span className="text-[color:var(--text)] truncate">{node.name}</span>
+        <FileIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-indigo-400' : 'text-zinc-500'}`} />
+        <span className="truncate">{node.name}</span>
       </button>
     );
   }
@@ -84,20 +82,18 @@ function NodeView({
         <button
           data-testid={`file-tree-item-${testIdPath}`}
           onClick={() => toggle(node.path)}
-          className="w-full flex items-center gap-1.5 py-1 px-2 text-left text-xs rounded hover:bg-[color:var(--surface-2)]"
+          className="w-full flex items-center gap-1.5 py-1.5 px-2 text-left text-sm rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-all"
           style={{
             paddingLeft: `${depth * 12 + 8}px`,
-            transitionProperty: 'background-color',
-            transitionDuration: '150ms',
           }}
         >
           {isOpen ? (
-            <ChevronDown className="w-3.5 h-3.5 text-[color:var(--text-muted)] shrink-0" />
+            <ChevronDown className="w-4 h-4 text-zinc-500 shrink-0" />
           ) : (
-            <ChevronRight className="w-3.5 h-3.5 text-[color:var(--text-muted)] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-zinc-500 shrink-0" />
           )}
-          <Folder className="w-3.5 h-3.5 text-[color:var(--text-muted)] shrink-0" />
-          <span className="text-[color:var(--text)]">{node.name}</span>
+          <Folder className="w-4 h-4 text-indigo-400 shrink-0 opacity-80" />
+          <span className="truncate font-medium">{node.name}</span>
         </button>
       ) : null}
       {(isOpen || !node.path) &&
@@ -132,12 +128,13 @@ export function FileTree() {
   return (
     <div
       data-testid="file-tree"
-      className="h-full overflow-auto py-2 bg-[color:var(--bg)] border-r border-[color:var(--border)]"
+      className="h-full overflow-auto py-4 px-2 bg-transparent border-r border-white/[0.04]"
     >
       {Object.keys(files).length === 0 ? (
-        <p className="px-3 py-2 text-xs text-[color:var(--text-muted)]">
-          No files yet.
-        </p>
+        <div className="h-full flex flex-col items-center justify-center space-y-3 opacity-50">
+          <Folder className="w-8 h-8 text-zinc-500" />
+          <p className="text-xs text-zinc-500 font-medium tracking-wide uppercase">No files generated</p>
+        </div>
       ) : (
         <NodeView node={root} depth={0} expanded={expanded} toggle={toggle} />
       )}

@@ -4,6 +4,30 @@ type Listener<T> = (v: T) => void;
 
 const BACKOFF_MS = [1000, 2000, 4000];
 
+function resolveWebSocketBase(): string {
+  // Always prefer explicit env configuration first
+  const configured =
+    process.env.NEXT_PUBLIC_BACKEND_WS ||
+    process.env.NEXT_PUBLIC_BACKEND_HTTP ||
+    process.env.NEXT_PUBLIC_API_URL;
+
+  if (configured) {
+    // Ensure it is a ws:// or wss:// URL
+    return configured.replace(/^https?/, (p) => (p === 'https' ? 'wss' : 'ws')).replace(/\/$/, '');
+  }
+
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const hostname = window.location.hostname;
+    // Frontend always proxies through Next.js rewrites, but WebSocket cannot be
+    // proxied by Next.js — we must connect directly to the backend port.
+    // Default backend port is 8000 regardless of what port the frontend is on.
+    return `${protocol}//${hostname}:8000`;
+  }
+
+  return 'ws://127.0.0.1:8000';
+}
+
 export class AetherWebSocket {
   private ws: WebSocket | null = null;
   private queued: string[] = [];
@@ -27,7 +51,7 @@ export class AetherWebSocket {
 
   private _open(): Promise<void> {
     return new Promise((resolve, reject) => {
-      const base = process.env.NEXT_PUBLIC_BACKEND_WS!;
+      const base = resolveWebSocketBase();
       const ws = new WebSocket(`${base}/ws/build/${this.projectId}`);
       this.ws = ws;
       this.authed = false;

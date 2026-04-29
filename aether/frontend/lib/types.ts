@@ -1,5 +1,5 @@
 export type ProjectStatus = 'idle' | 'building' | 'success' | 'error';
-export type Agent = 'architect' | 'developer' | 'debugger' | 'system';
+export type Agent = 'architect' | 'planner' | 'developer' | 'reviewer' | 'debugger' | 'system';
 export type MsgType = 'thinking' | 'code' | 'log' | 'error' | 'status';
 
 export interface Project {

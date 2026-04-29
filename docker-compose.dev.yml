@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:6.0
+    container_name: aether-mongodb-dev
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    networks:
+      - aether-dev-network
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: aether-redis-dev
+    ports:
+      - "6379:6379"
+    networks:
+      - aether-dev-network
+
+networks:
+  aether-dev-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

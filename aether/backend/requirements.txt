@@ -13,3 +13,4 @@ supabase==2.10.0
 emergentintegrations
 e2b==1.0.6
 PyGithub==2.5.0
+motor==3.7.1

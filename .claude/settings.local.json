@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod +x test_setup.sh)",
+      "Bash(./test_setup.sh)",
+      "Bash(pip install *)",
+      "Bash(python -c \"from config import get_settings; settings = get_settings\\(\\); print\\('✅ Config loaded successfully'\\); print\\(f'Supabase URL: {settings.supabase_url}'\\); print\\(f'Frontend origin: {settings.frontend_origin}'\\)\")",
+      "Bash(python *)",
+      "Bash(curl -s http://localhost:8000/api/health)",
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -v http://localhost:8000/api/projects)",
+      "Bash(curl -v -H \"Origin: http://localhost:3000\" http://localhost:8000/api/health)",
+      "Bash(pkill -f \"npm run dev\")",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(curl -s -I http://localhost:3000)",
+      "Bash(curl -v -H \"Origin: http://localhost:3000\" -H \"Content-Type: application/json\" http://localhost:8000/api/health)",
+      "Bash(export ENVIRONMENT=development)",
+      "Bash(curl *)",
+      "Bash(chmod +x start_production.sh)",
+      "Bash(./start_production.sh)",
+      "Bash(pkill -f \"uvicorn\")"
+    ]
+  }
+}

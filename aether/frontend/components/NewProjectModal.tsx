@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X } from 'lucide-react';
+import { Sparkles, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useStore } from '@/lib/store';
 import type { Project } from '@/lib/types';
@@ -47,67 +47,79 @@ export function NewProjectModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-[color:var(--surface)] border border-[color:var(--border)] rounded-xl p-6 space-y-5"
+        className="w-full max-w-lg bg-[#0a0a0a] border border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[color:var(--text)]">
-            New project
-          </h2>
+        <div className="p-8 space-y-8">
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <h2 className="text-xl font-semibold text-white tracking-tight">
+                Create new project
+              </h2>
+              <p className="text-zinc-500 text-sm">
+                Describe the application you want to build.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 rounded-xl hover:bg-white/[0.05] text-zinc-500 hover:text-zinc-300 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                Project Name
+              </label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={60}
+                required
+                autoFocus
+                placeholder="My Awesome App"
+                className="w-full h-12 px-4 rounded-xl bg-white/[0.03] border border-white/[0.08] text-white outline-none focus:border-white/20 focus:bg-white/[0.05] transition-all"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                What are we building?
+              </label>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={280}
+                rows={4}
+                placeholder="A collaborative task manager with real-time updates..."
+                className="w-full px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-white outline-none focus:border-white/20 focus:bg-white/[0.05] transition-all resize-none"
+              />
+            </div>
+          </div>
+
           <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="p-1 rounded hover:bg-[color:var(--surface-2)]"
-            style={{ transitionProperty: 'background-color', transitionDuration: '150ms' }}
+            type="submit"
+            disabled={!name.trim() || submitting}
+            className="w-full h-12 rounded-xl bg-white text-black font-semibold flex items-center justify-center gap-2 hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98]"
           >
-            <X className="w-5 h-5 text-[color:var(--text-muted)]" />
+            {submitting ? (
+              <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                <span>Initialize Project</span>
+              </>
+            )}
           </button>
         </div>
-
-        <div className="space-y-2">
-          <label className="text-sm text-[color:var(--text-muted)]">Name</label>
-          <input
-            data-testid="new-project-name-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={60}
-            required
-            autoFocus
-            className="w-full h-10 px-3 rounded-md bg-[color:var(--bg)] border border-[color:var(--border)] text-[color:var(--text)] outline-none focus:border-[color:var(--accent)]"
-            style={{ transitionProperty: 'border-color', transitionDuration: '150ms' }}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm text-[color:var(--text-muted)]">
-            Description
-          </label>
-          <textarea
-            data-testid="new-project-description-input"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={280}
-            rows={3}
-            className="w-full px-3 py-2 rounded-md bg-[color:var(--bg)] border border-[color:var(--border)] text-[color:var(--text)] outline-none focus:border-[color:var(--accent)] resize-none"
-            style={{ transitionProperty: 'border-color', transitionDuration: '150ms' }}
-          />
-        </div>
-
-        <button
-          data-testid="new-project-submit"
-          type="submit"
-          disabled={!name.trim() || submitting}
-          className="w-full h-10 rounded-md bg-[color:var(--accent)] text-black font-medium disabled:opacity-50"
-          style={{ transitionProperty: 'opacity', transitionDuration: '150ms' }}
-        >
-          {submitting ? 'Creating...' : 'Create project'}
-        </button>
       </form>
     </div>
   );

@@ -7,8 +7,18 @@ from pydantic import BaseModel, Field
 
 
 ProjectStatus = Literal["idle", "building", "success", "error"]
-AgentName = Literal["architect", "developer", "debugger", "system"]
+AgentName = Literal["architect", "developer", "debugger", "system", "planner", "reviewer"]
 MsgType = Literal["thinking", "code", "log", "error", "status"]
+
+
+class User(BaseModel):
+    id: str
+    email: str
+    display_name: str | None = None
+    avatar_url: str | None = None
+    credits: int = 100 # Default starting credits
+    created_at: datetime
+    updated_at: datetime
 
 
 class CreateProjectBody(BaseModel):
@@ -25,14 +35,11 @@ class Project(BaseModel):
     last_prompt: str | None = None
     preview_url: str | None = None
     git_repo_url: str | None = None
-    source_files: dict[str, str] | None = None
     created_at: datetime
     updated_at: datetime
-    last_built_at: datetime | None = None
 
 
 class AgentLog(BaseModel):
-    id: int
     project_id: str
     session_id: str
     agent: AgentName
@@ -42,7 +49,7 @@ class AgentLog(BaseModel):
 
 
 class ProjectWithLogs(Project):
-    logs: list[AgentLog] = []
+    logs: list[AgentLog] = Field(default_factory=list)
 
 
 class AgentMessage(BaseModel):

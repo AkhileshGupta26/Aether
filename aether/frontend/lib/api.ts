@@ -10,19 +10,26 @@ export async function api<T = unknown>(
   } = await supabase.auth.getSession();
 
   const headers = new Headers(init?.headers);
-  if (session?.access_token) {
-    headers.set('Authorization', `Bearer ${session.access_token}`);
+  const testToken = typeof window !== 'undefined' ? sessionStorage.getItem('aether_test_token') : null;
+  const token = session?.access_token || testToken;
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
   if (init?.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const base = process.env.NEXT_PUBLIC_BACKEND_HTTP!;
-  const res = await fetch(`${base}${path}`, { ...init, headers });
+  // We use relative paths here so that Next.js rewrites proxy the request to the backend.
+  // This bypasses any browser CORS issues.
+  console.log('api request:', path);
+  const res = await fetch(path, { ...init, headers });
 
   if (res.status === 401) {
     await supabase.auth.signOut();
-    if (typeof window !== 'undefined') window.location.href = '/';
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.location.href = '/';
+    }
     throw new Error('unauthorized');
   }
   if (!res.ok) {

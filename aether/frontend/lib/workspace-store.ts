@@ -55,8 +55,8 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
         const c = m.content as { path?: string; code?: string };
         if (typeof c.path === 'string' && typeof c.code === 'string') {
           const files = { ...s.files, [c.path]: c.code };
-          const activeFile = s.activeFile ?? c.path;
-          return { logs, files, activeFile };
+          // Real-time Code Stream: Focus the editor on the file being written
+          return { logs, files, activeFile: c.path };
         }
       }
       if (m.type === 'status' && typeof m.content === 'object' && m.content !== null) {
